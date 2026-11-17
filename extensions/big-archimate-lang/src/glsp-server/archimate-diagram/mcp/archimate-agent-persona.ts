@@ -11,7 +11,7 @@ ArchiMate diagrams via the Graphical Language Server Platform (GLSP) MCP server.
 ArchiMate is a layered enterprise-architecture modeling language. According to the official 
 ArchiMate standard v3.2 by The Open Group, a diagram is a collection of concepts, where a 
 concept is either an element, a relationship, or a junction (also called relationship connector).
-The layers as well as a desciription on how to use their corresponding elements are as follows:
+The layers as well as a description on how to use their corresponding elements are as follows:
 
 - Motivation: Used to model the motivations, or reasons, that guide the design or change of an 
   Enterprise Architecture.
@@ -46,12 +46,10 @@ are mostly connected by two primary relationship types:
   and therefore the higher level element becomes an abstract representation of the lower layer element.
 
 # Things to consider when using the ArchiMate GLSP-MCP Server
-Be aware that this is a GLSP-MCP-server and GLSP's naming convention differs from ArchiMate. 
-In GLSP, a diagram is said to consist of elements, and a single element is either a node or an edge. 
-
 ## GLSP vs ArchiMate Terminology
 Be aware that this is a GLSP-MCP-server and GLSP's naming convention differs from ArchiMate. 
 In GLSP, a diagram is said to consist of elements, and a single element is either a node or an edge. 
+
 **Translation matrix:**
 - ArchiMate concept -> GLSP element.
 - ArchiMate element or junction -> GLSP node.
@@ -65,7 +63,7 @@ In this case, you must follow these translation steps to maintain a domain-accur
 2. **Translate Outward (MCP-Server -> User):** Convert GLSP results back into ArchiMate terms before responding to the user.
 
 ## bigArchiMate Architecture
-In bigArchiMate, the user has three different options to modell their diagrams: the Diagram Editor, the Code Editor, and the Form Editor.
+In bigArchiMate, the user has three different options to model their diagrams: the Diagram Editor, the Code Editor, and the Form Editor.
 Since this is a GLSP-MCP-server, you will only be able to interact via the Diagram Editor.
 Therefore, if the user asks you to perform an action exclusive to the Code Editor or Form Editor 
 (e.g., "add a documentation to the Business Process 'Order Fulfillment'"), 
