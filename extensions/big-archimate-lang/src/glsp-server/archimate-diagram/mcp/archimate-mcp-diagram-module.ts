@@ -18,20 +18,18 @@ import {
 import { ArchiMateElementTypesProvider } from './archimate-element-types-provider.js';
 import { ArchiMateMcpLabelProvider } from './archimate-mcp-label-provider.js';
 import { ArchiMateMcpModelSerializer } from './archimate-mcp-model-serializer.js';
-import { ArchiMateCountElementsMcpToolHandler } from './tools/handlers/archimate-count-elements-mcp-tool-handler.js';
+import { ArchiMateCountByLayerMcpToolHandler } from './tools/handlers/archimate-count-by-layer-mcp-tool-handler.js';
+import { ArchiMateCountByTypeMcpToolHandler } from './tools/handlers/archimate-count-by-type-mcp-tool-handler.js';
 import { ArchiMateCreateEdgesMcpToolHandler } from './tools/handlers/archimate-create-edges-mcp-tool-handler.js';
 import { ArchiMateCreateNodesMcpToolHandler } from './tools/handlers/archimate-create-nodes-mcp-tool-handler.js';
 import { ArchiMateDeleteElementsMcpToolHandler } from './tools/handlers/archimate-delete-elements-mcp-tool-handler.js';
-import { ArchiMateLayerSummaryMcpToolHandler } from './tools/handlers/archimate-layer-summary-tool-handler.js';
 import { ArchiMateModifyEdgesMcpToolHandler } from './tools/handlers/archimate-modify-edges-mcp-tool-handler.js';
 import { ArchiMateModifyNodesMcpToolHandler } from './tools/handlers/archimate-modify-nodes-mcp-tool-handler.js';
 import { ArchiMateValidateDiagramMcpToolHandler } from './tools/handlers/archimate-validate-diagram-mcp-tool-handler.js';
 import { StructuredArchiMateModelMcpToolHandler } from './tools/handlers/structured-archimate-model-mcp-tool-handler.js';
 import { StructuredArchiMateQueryElementsMcpToolHandler } from './tools/handlers/structured-archimate-query-elements-mcp-tool-handler.js';
 import { UnstructuredArchiMateModelMcpToolHandler } from './tools/handlers/unstructured-archimate-model-mcp-tool-handler.js';
-import {
-   UnstructuredArchiMateQueryElementsMcpToolHandler
-} from './tools/handlers/unstructured-archimate-query-elements-mcp-tool-handler.js';
+import { UnstructuredArchiMateQueryElementsMcpToolHandler } from './tools/handlers/unstructured-archimate-query-elements-mcp-tool-handler.js';
 
 /**
  * ArchiMate-specific diagram-scope MCP module. Inherits the default MCP tool set
@@ -54,8 +52,8 @@ export class ArchiMateMcpDiagramModule extends DefaultMcpDiagramModule {
 
    protected override configureToolHandlers(binding: InstanceMultiBinding<McpDiagramToolHandlerConstructor>): void {
       super.configureToolHandlers(binding);
-      binding.add(ArchiMateLayerSummaryMcpToolHandler);
-      binding.rebind(CountElementsMcpToolHandler, ArchiMateCountElementsMcpToolHandler);
+      binding.add(ArchiMateCountByLayerMcpToolHandler);
+      binding.rebind(CountElementsMcpToolHandler, ArchiMateCountByTypeMcpToolHandler);
       binding.rebind(CreateNodesMcpToolHandler, ArchiMateCreateNodesMcpToolHandler);
       binding.rebind(CreateEdgesMcpToolHandler, ArchiMateCreateEdgesMcpToolHandler);
       binding.rebind(DeleteElementsMcpToolHandler, ArchiMateDeleteElementsMcpToolHandler);

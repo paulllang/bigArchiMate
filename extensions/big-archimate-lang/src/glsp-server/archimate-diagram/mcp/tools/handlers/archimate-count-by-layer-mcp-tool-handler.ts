@@ -3,14 +3,12 @@ import { AbstractMcpDiagramToolHandler, McpDiagramScopedInputSchema, McpToolResu
 import { injectable } from 'inversify';
 import * as z from 'zod/v4';
 
-export const ArchiMateLayerSummaryInputSchema = McpDiagramScopedInputSchema;
-export type ArchiMateLayerSummaryInput = z.infer<typeof ArchiMateLayerSummaryInputSchema>;
+export const ArchiMateCountByLayerInputSchema = McpDiagramScopedInputSchema;
+export type ArchiMateCountByLayerInput = z.infer<typeof ArchiMateCountByLayerInputSchema>;
 
-export const ArchiMateLayerSummaryOutputSchema = z.object({
+export const ArchiMateCountByLayerOutputSchema = z.object({
    total: z.number().describe('Total number of nodes in the diagram.'),
-   countsByLayer: z
-      .record(z.string(), z.number())
-      .describe('Node count per ArchiMate layer (Business, Application, Technology, ...).')
+   countsByLayer: z.record(z.string(), z.number()).describe('Node count per ArchiMate layer (Business, Application, Technology, ...).')
 });
 
 /**
@@ -21,19 +19,19 @@ export const ArchiMateLayerSummaryOutputSchema = z.object({
  * Relations and the graph itself are not included.
  */
 @injectable()
-export class ArchiMateLayerSummaryMcpToolHandler extends AbstractMcpDiagramToolHandler<ArchiMateLayerSummaryInput> {
-   static readonly NAME = 'archimate-layer-summary';
-   readonly name = ArchiMateLayerSummaryMcpToolHandler.NAME;
-   override readonly title = 'ArchiMate Layer Summary';
+export class ArchiMateCountByLayerMcpToolHandler extends AbstractMcpDiagramToolHandler<ArchiMateCountByLayerInput> {
+   static readonly NAME = 'count-by-layer';
+   readonly name = ArchiMateCountByLayerMcpToolHandler.NAME;
+   override readonly title = 'Count Elements by ArchiMate Layer';
    readonly description =
       'Count nodes in the diagram grouped by ArchiMate layers ' +
       '(Business, Application, Technology, Motivation, Strategy, ImplementationAndMigration, Other). ' +
       'Cheap layer-balance check before fetching the full `diagram-model`. ' +
       'Edges are excluded.';
-   readonly inputSchema = ArchiMateLayerSummaryInputSchema;
-   override readonly outputSchema = ArchiMateLayerSummaryOutputSchema;
+   readonly inputSchema = ArchiMateCountByLayerInputSchema;
+   override readonly outputSchema = ArchiMateCountByLayerOutputSchema;
 
-   protected async createResult(_params: ArchiMateLayerSummaryInput): Promise<McpToolResult> {
+   protected async createResult(_params: ArchiMateCountByLayerInput): Promise<McpToolResult> {
       const countsByLayer: Record<string, number> = Object.fromEntries(layerTypes.map(layer => [layer, 0]));
       let total = 0;
       for (const id of this.modelState.index.allIds()) {
