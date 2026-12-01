@@ -1,0 +1,14 @@
+diff --git a/node_modules/sprotty-routing-libavoid/dist/libavoid-router.js b/node_modules/sprotty-routing-libavoid/dist/libavoid-router.js
+index 5f8241f..be704bb 100644
+--- a/node_modules/sprotty-routing-libavoid/dist/libavoid-router.js
++++ b/node_modules/sprotty-routing-libavoid/dist/libavoid-router.js
+@@ -189,7 +189,8 @@ export class LibavoidRouter extends AbstractEdgeRouter {
+             if (child.id in this.avoidShapes) {
+                 // shape is modified or unchanged
+                 // if modified: size or/and position
+-                routesChanged = routesChanged || this.handleModifiedShape(child, Avoid);
++                const shapeChanged = this.handleModifiedShape(child, Avoid);
++                routesChanged = routesChanged || shapeChanged;
+             }
+             else {
+                 // new shape
