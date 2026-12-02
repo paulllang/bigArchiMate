@@ -3,13 +3,16 @@ import { AbstractMcpDiagramToolHandler, McpDiagramScopedInputSchema, McpToolResu
 import { injectable } from 'inversify';
 import * as z from 'zod/v4';
 
-export const ArchiMateCountByLayerInputSchema = McpDiagramScopedInputSchema;
-export type ArchiMateCountByLayerInput = z.infer<typeof ArchiMateCountByLayerInputSchema>;
+const ArchiMateCountByLayerInputSchema = McpDiagramScopedInputSchema;
+type ArchiMateCountByLayerInput = z.infer<typeof ArchiMateCountByLayerInputSchema>;
 
-export const ArchiMateCountByLayerOutputSchema = z.object({
-   total: z.number().describe('Total number of nodes in the diagram.'),
-   countsByLayer: z.record(z.string(), z.number()).describe('Node count per ArchiMate layer (Business, Application, Technology, ...).')
+const ArchiMateCountByLayerOutputSchema = z.object({
+   total: z.number().describe('Total number of elements and junctions in the diagram.'),
+   countsByLayer: z
+      .record(z.string(), z.number())
+      .describe('Element and junction count per ArchiMate layer (Business, Application, Technology, ...).')
 });
+type ArchiMateCountByLayerOutput = z.infer<typeof ArchiMateCountByLayerOutputSchema>;
 
 /**
  * Counts nodes (= ArchiMate elements and junctions) grouped by the standard ArchiMate layer (Business, Application,
@@ -19,15 +22,18 @@ export const ArchiMateCountByLayerOutputSchema = z.object({
  * Relations and the graph itself are not included.
  */
 @injectable()
-export class ArchiMateCountByLayerMcpToolHandler extends AbstractMcpDiagramToolHandler<ArchiMateCountByLayerInput> {
+export class ArchiMateCountByLayerMcpToolHandler extends AbstractMcpDiagramToolHandler<
+   ArchiMateCountByLayerInput,
+   ArchiMateCountByLayerOutput
+> {
    static readonly NAME = 'count-by-layer';
    readonly name = ArchiMateCountByLayerMcpToolHandler.NAME;
-   override readonly title = 'Count Elements by ArchiMate Layer';
+   override readonly title = 'Count Elements and Junctions by ArchiMate Layer';
    readonly description =
-      'Count nodes in the diagram grouped by ArchiMate layers ' +
+      'Count elements and junctions in the diagram grouped by ArchiMate layers ' +
       '(Business, Application, Technology, Motivation, Strategy, ImplementationAndMigration, Other). ' +
       'Cheap layer-balance check before fetching the full `diagram-model`. ' +
-      'Edges are excluded.';
+      'Relations are excluded.';
    readonly inputSchema = ArchiMateCountByLayerInputSchema;
    override readonly outputSchema = ArchiMateCountByLayerOutputSchema;
 
@@ -52,6 +58,6 @@ export class ArchiMateCountByLayerMcpToolHandler extends AbstractMcpDiagramToolH
 
    protected renderMarkdown(total: number, countsByLayer: Record<string, number>): string {
       const rows = layerTypes.map(layer => `- ${layer}: ${countsByLayer[layer] ?? 0}`).join('\n');
-      return `Total node${total === 1 ? '' : 's'}: ${total}\n\nBy layer:\n${rows}`;
+      return `Total elements and junctions: ${total}\n\nBy layer:\n${rows}`;
    }
 }

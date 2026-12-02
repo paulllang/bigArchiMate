@@ -16,6 +16,7 @@ import {
    ValidateDiagramMcpToolHandler
 } from '@eclipse-glsp/server-mcp';
 import { ArchiMateElementTypesProvider } from './archimate-element-types-provider.js';
+import { ArchiMateMcpIdAliasService } from './archimate-mcp-id-alias-service.js';
 import { ArchiMateMcpLabelProvider } from './archimate-mcp-label-provider.js';
 import { ArchiMateMcpModelSerializer } from './archimate-mcp-model-serializer.js';
 import { ArchiMateCountByLayerMcpToolHandler } from './tools/handlers/archimate-count-by-layer-mcp-tool-handler.js';
@@ -40,6 +41,10 @@ import { UnstructuredArchiMateQueryElementsMcpToolHandler } from './tools/handle
 export class ArchiMateMcpDiagramModule extends DefaultMcpDiagramModule {
    protected override bindElementTypesProvider(): BindingTarget<ElementTypesProvider> {
       return ArchiMateElementTypesProvider;
+   }
+
+   protected override bindIdAliasService(): BindingTarget<McpIdAliasService> {
+      return ArchiMateMcpIdAliasService;
    }
 
    protected override bindLabelProvider(): BindingTarget<McpLabelProvider> {
@@ -67,7 +72,7 @@ export class ArchiMateMcpDiagramModule extends DefaultMcpDiagramModule {
        * have their reight to exist (e.g., one approach is more token efficient, but generates worse diagrams),
        * the user will be able to choose his/her preferred option in the app's settings.
        */
-      const isStructured = true;
+      const isStructured = false;
 
       if (isStructured) {
          binding.rebind(DiagramModelMcpToolHandler, StructuredArchiMateModelMcpToolHandler);

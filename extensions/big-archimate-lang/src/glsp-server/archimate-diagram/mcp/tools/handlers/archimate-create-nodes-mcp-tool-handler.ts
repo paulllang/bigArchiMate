@@ -6,8 +6,7 @@ import {
    formatNoticeList,
    McpDiagramScopedInputSchema,
    McpToolResult,
-   OperationMcpDiagramToolHandler,
-   position
+   OperationMcpDiagramToolHandler
 } from '@eclipse-glsp/server-mcp';
 import { injectable } from 'inversify';
 import * as z from 'zod/v4';
@@ -20,8 +19,11 @@ export const ArchiMateCreateNodeSpecSchema = z.strictObject({
          'Element type ID (e.g., `node:business-actor`, `node:application-service`). ' +
             'Use the `element-types` tool to discover valid IDs.'
       ),
-   position: position.describe('Position where the node should be created (absolute diagram coordinates)'),
-   text: z.string().optional().describe('Label text to use in case the given element type allows for labels.')
+   text: z.string().optional().describe('Label text to use in case the given element type allows for labels.'),
+   containerId: z
+      .string()
+      .optional()
+      .describe('ID of the grouping element you want to add the node to. If not provided, node is not added to any grouping.')
 });
 
 export const ArchiMateCreateNodesInputSchema = McpDiagramScopedInputSchema.extend({
@@ -40,10 +42,9 @@ export class ArchiMateCreateNodesMcpToolHandler extends OperationMcpDiagramToolH
    readonly name = ArchiMateCreateNodesMcpToolHandler.NAME;
    override readonly title = 'Create Diagram Nodes';
    readonly description =
-      'Create one or multiple new nodes in the diagram at the specified positions. ' +
-      'When creating new nodes absolutely consider the visual alignment with existing nodes — call ' +
-      '`query-elements` (or `count-elements` or `layer-summary` for a quick overview) first to avoid overlap. ' +
-      'Each node descriptor needs an `elementTypeId` (from `element-types`) and a `position`; ' +
+      'Create one or multiple new nodes in the diagram . ' +
+      'Always call `layout` at the end of a turn after adding new nodes to the diagram.' +
+      'Each node descriptor needs an `elementTypeId` (from `element-types`); ' +
       '`text` is optional. ' +
       'This operation modifies the diagram state and requires user approval.';
    readonly inputSchema = ArchiMateCreateNodesInputSchema;
@@ -58,10 +59,11 @@ export class ArchiMateCreateNodesMcpToolHandler extends OperationMcpDiagramToolH
       let dispatchedOperations = 0;
       // Sequential — each iteration must isolate its own creation in the post-dispatch diff.
       for (const node of nodes) {
-         const { elementTypeId, position: nodePosition, text } = node;
+         const { elementTypeId, text } = node;
+         const containerId = node.containerId ? this.aliasService.lookup(node.containerId) : undefined;
 
          // Surface as `position` (matches element properties) rather than core's `location` for AI-facing API consistency.
-         const operation = CreateNodeOperation.create(elementTypeId, { location: nodePosition });
+         const operation = CreateNodeOperation.create(elementTypeId, { containerId });
          await this.actionDispatcher.dispatch(operation);
          dispatchedOperations++;
 

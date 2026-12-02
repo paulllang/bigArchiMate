@@ -11,8 +11,8 @@ import {
 } from '@eclipse-glsp/server';
 import { inject, injectable } from '@theia/core/shared/inversify';
 import { URI, Utils as UriUtils } from 'vscode-uri';
-import { DiagramNode, ElementNode, ArchiMateRoot, Element } from '../../../language-server/generated/ast.js';
-import { findGroupingContaining } from '../../../language-server/util/ast-util.js';
+import { ArchiMateRoot, DiagramNode, Element, ElementNode } from '../../../language-server/generated/ast.js';
+import { isGroupingNode } from '../../../language-server/util/ast-util.js';
 import { Utils } from '../../../language-server/util/uri-util.js';
 import { ArchiMateCommand } from '../../common/command.js';
 import { ArchiMateModelState } from '../../common/model-state.js';
@@ -42,7 +42,18 @@ export class CreateElementOperationHandler extends JsonCreateNodeOperationHandle
       const height = isGrouping ? 250 : 50;
 
       // Groupings are never placed inside other groupings.
-      const parentGrouping = isGrouping ? undefined : findGroupingContaining(location, diagram);
+
+      let parentGrouping = undefined;
+
+      if (!isGrouping) {
+         const containerGModelElement = this.getContainer(operation);
+         const containerElementNode = this.modelState.index.findElementNode(containerGModelElement?.id ?? '');
+
+         if (containerElementNode && isGroupingNode(containerElementNode)) {
+            parentGrouping = containerElementNode;
+         }
+      }
+
       const container = parentGrouping ?? diagram;
       const x = parentGrouping ? Math.max(0, Math.min(location.x - parentGrouping.x, parentGrouping.width - width)) : location.x;
       const y = parentGrouping ? Math.max(0, Math.min(location.y - parentGrouping.y, parentGrouping.height - height)) : location.y;

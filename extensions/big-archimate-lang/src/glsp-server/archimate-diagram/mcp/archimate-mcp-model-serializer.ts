@@ -44,7 +44,6 @@ export const OTHER_BUCKET = 'Other';
  */
 @injectable()
 export class ArchiMateMcpModelSerializer extends MarkdownMcpModelSerializer {
-
    @inject(McpLabelProvider) protected labelProvider: McpLabelProvider;
 
    override serializeArray(elements: GModelElement[]): string {
@@ -131,8 +130,8 @@ export class ArchiMateMcpModelSerializer extends MarkdownMcpModelSerializer {
          formattedElement[`${key} (${subKeys})`] = subValues;
       }
 
-   return formattedElement;
-}
+      return formattedElement;
+   }
 
    protected archiMateBuildAliasedTypeBuckets(elements: GModelElement[]): Record<string, Record<string, SerializedElement[]>> {
       const conceptsByLayerArray = elements.map(element => this.archiMatePrepareElement(element));
@@ -166,16 +165,15 @@ export class ArchiMateMcpModelSerializer extends MarkdownMcpModelSerializer {
          flat.map(e => [e.id, e.type] as [string, ElementType | JunctionType | undefined])
       );
 
-      const buckets: Record<string, Record<string, SerializedElement[]>> =
-         Object.fromEntries(
-            layerTypes.map(layer => [
-               layer,
-               {
-                  [NODES_SUB_BUCKET]: [],
-                  [EDGES_SUB_BUCKET]: []
-               }
-            ])
-         );
+      const buckets: Record<string, Record<string, SerializedElement[]>> = Object.fromEntries(
+         layerTypes.map(layer => [
+            layer,
+            {
+               [NODES_SUB_BUCKET]: [],
+               [EDGES_SUB_BUCKET]: []
+            }
+         ])
+      );
 
       for (const serialized of flat) {
          this.combinePositionAndSize(serialized);
@@ -198,9 +196,10 @@ export class ArchiMateMcpModelSerializer extends MarkdownMcpModelSerializer {
 
    protected bucketFor(element: SerializedElement, elementIdToTypeMap: Map<string, ElementType | JunctionType | undefined>): string {
       const type = element.type as string;
-      const concept = ARCHIMATE_ELEMENT_TYPE_MAP.getReverse(type) ??
-                        ARCHIMATE_JUNCTION_TYPE_MAP.getReverse(type) ??
-                        ARCHIMATE_RELATION_TYPE_MAP.getReverse(type);
+      const concept =
+         ARCHIMATE_ELEMENT_TYPE_MAP.getReverse(type) ??
+         ARCHIMATE_JUNCTION_TYPE_MAP.getReverse(type) ??
+         ARCHIMATE_RELATION_TYPE_MAP.getReverse(type);
 
       if (typeof concept !== 'string') {
          return OTHER_BUCKET;
@@ -241,7 +240,8 @@ export class ArchiMateMcpModelSerializer extends MarkdownMcpModelSerializer {
    protected adjustElement(element: SerializedElement): SerializedElement | undefined {
       const type = element.type;
 
-      if (typeof type !== 'string' || type === DefaultTypes.GRAPH) { // The graph element is irrelevant to the LLM so it's dropped.
+      if (typeof type !== 'string' || type === DefaultTypes.GRAPH) {
+         // The graph element is irrelevant to the LLM so it's dropped.
          return undefined;
       }
 
@@ -260,10 +260,10 @@ export class ArchiMateMcpModelSerializer extends MarkdownMcpModelSerializer {
          return {
             id: element.id,
             elementTypeId: type,
-            label: this.labelProvider.getLabel(element as unknown as GElementNode)?.text,
-            position: element.position,
-            size: element.size,
-            bounds: element.bounds
+            label: this.labelProvider.getLabel(element as unknown as GElementNode)?.text
+            // position: element.position,
+            // size: element.size,
+            // bounds: element.bounds
          };
       }
 
@@ -271,10 +271,10 @@ export class ArchiMateMcpModelSerializer extends MarkdownMcpModelSerializer {
       if (junctionConcept) {
          return {
             id: element.id,
-            elementTypeId: type,
-            position: element.position,
-            size: element.size,
-            bounds: element.bounds
+            elementTypeId: type
+            // position: element.position,
+            // size: element.size,
+            // bounds: element.bounds
          };
       }
 
