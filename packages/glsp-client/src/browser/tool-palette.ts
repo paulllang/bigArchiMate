@@ -5,6 +5,7 @@ import {
    EnableDefaultToolsAction,
    FitToScreenAction,
    ICommand,
+   LayoutOperation,
    PaletteItem,
    RequestContextActions,
    SetContextActions,
@@ -24,7 +25,6 @@ const CHEVRON_DOWN_ICON_ID = 'chevron-right';
 
 @injectable()
 export class CustomToolPalette extends ToolPalette {
-
    protected readonly defaultToolsBtnId = 'default-tool';
 
    protected override initializeContents(containerElement: HTMLElement): void {
@@ -106,6 +106,9 @@ export class CustomToolPalette extends ToolPalette {
       const fitToScreenButton = this.createFitToScreenButton();
       headerTools.appendChild(fitToScreenButton);
 
+      const autoLayoutButton = this.createAutoLayoutButton();
+      headerTools.appendChild(autoLayoutButton);
+
       if (this.gridManager) {
          const toggleGridButton = this.createToggleGridButton();
          headerTools.appendChild(toggleGridButton);
@@ -132,6 +135,18 @@ export class CustomToolPalette extends ToolPalette {
       fitToScreenButton.ariaLabel = fitToScreenButton.title;
       fitToScreenButton.tabIndex = 1;
       return fitToScreenButton;
+   }
+
+   protected createAutoLayoutButton(): HTMLElement {
+      const autoLayoutButton = createIcon('combine');
+      autoLayoutButton.title = 'Auto Layout';
+      autoLayoutButton.onclick = _event => {
+         this.actionDispatcher.dispatch(LayoutOperation.create());
+         autoLayoutButton.focus();
+      };
+      autoLayoutButton.ariaLabel = autoLayoutButton.title;
+      autoLayoutButton.tabIndex = 1;
+      return autoLayoutButton;
    }
 
    protected override async setPaletteItems(): Promise<void> {

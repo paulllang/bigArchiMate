@@ -14,6 +14,8 @@ import { AddressInfo } from 'net';
 import { LSPServices } from '../integration.js';
 import { Services, SharedServices } from '../language-server/module.js';
 import { ArchiMateDiagramModule } from './archimate-diagram/diagram-module.js';
+import { ArchiMateElkLayoutModule } from './archimate-diagram/layout/elk-layout-module.js';
+import { ArchiMateLayoutConfigurator } from './archimate-diagram/layout/layout-configurator.js';
 import { ARCHIMATE_AGENT_PERSONA } from './archimate-diagram/mcp/archimate-agent-persona.js';
 import { ArchiMateMcpDiagramModule } from './archimate-diagram/mcp/archimate-mcp-diagram-module.js';
 import { ArchiMateNodeMcpServerModule } from './archimate-diagram/mcp/archimate-mcp-server-module.js';
@@ -36,8 +38,18 @@ export function startGLSPServer(services: LSPServices): MaybePromise<void> {
    const appContainer = new Container();
    appContainer.load(appModule, lspModule);
 
+   // create ELK layout module with our custom layout configurator
+   const elkLayoutModule = new ArchiMateElkLayoutModule({
+      algorithms: ['layered'],
+      layoutConfigurator: ArchiMateLayoutConfigurator
+   });
+
    // create server module with our cross model diagram + diagram-scope MCP module
-   const serverModule = new ServerModule().configureDiagramModule(new ArchiMateDiagramModule(), new ArchiMateMcpDiagramModule());
+   const serverModule = new ServerModule().configureDiagramModule(
+      new ArchiMateDiagramModule(),
+      new ArchiMateMcpDiagramModule(),
+      elkLayoutModule
+   );
    const mcpServerModule = new ArchiMateNodeMcpServerModule({ agentPersona: ARCHIMATE_AGENT_PERSONA });
 
    const logger = appContainer.get<LoggerFactory>(LoggerFactory)('bigArchiMateServer');

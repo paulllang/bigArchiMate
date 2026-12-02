@@ -8,6 +8,7 @@ import {
    GModelFactory,
    GModelIndex,
    InstanceMultiBinding,
+   LayoutOperationHandler,
    ModelState,
    ModelSubmissionHandler,
    MultiBinding,
@@ -33,10 +34,11 @@ import { CreateJunctionOperationHandler } from './handler/create-junction-operat
 import { CreateRelationOperationHandler } from './handler/create-relation-operation-handler.js';
 import { DeleteOperationHandler } from './handler/delete-operation-handler.js';
 import { DropElementOperationHandler } from './handler/drop-element-operation-handler.js';
+import { ArchiMateLayoutOperationHandler } from './handler/layout-operation-handler.js';
 import { ValidateRelationActionHandler } from './handler/validate-relation-action-handler.js';
+import { ArchiMateMagicEdgeConnectorPaletteProvider } from './magic-edge-connector-palette/magic-edge-connector-palette-provider.js';
 import { ArchiMateDiagramGModelFactory } from './model/gmodel-factory.js';
 import { ArchiMateToolPaletteProvider } from './tool-palette/tool-palette-provider.js';
-import { ArchiMateMagicEdgeConnectorPaletteProvider } from './magic-edge-connector-palette/magic-edge-connector-palette-provider.js';
 
 /**
  * Provides configuration about our archimate diagrams.
@@ -68,6 +70,7 @@ export class ArchiMateDiagramModule extends DiagramModule {
       binding.add(CreateElementOperationHandler);
       binding.add(CreateJunctionOperationHandler);
       binding.add(ApplyLabelEditOperationHandler);
+      binding.rebind(LayoutOperationHandler, ArchiMateLayoutOperationHandler);
    }
 
    protected override configureContextActionProviders(binding: MultiBinding<ContextActionsProvider>): void {
